@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 export default function ProductCard({ product, addToCart }) {
   return (
@@ -10,6 +11,9 @@ export default function ProductCard({ product, addToCart }) {
         <h2 className="product__title">{product.title}</h2>
         <p className="product__price">$ {product.price}</p>
         <p className="product__category">{product.category}</p>
+        <Link to={`/product/${product.id}`} className="product__btn">
+          Info
+        </Link>
         <button onClick={() => addToCart(product)} className="product__btn">
           Add to cart
         </button>

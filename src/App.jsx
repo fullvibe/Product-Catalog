@@ -1,22 +1,20 @@
-import { use, useEffect, useState } from "react";
-import ProductCard from "./components/ProductCard";
-import Filters from "./components/Filters";
-import { data } from "./data";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
+import CatalogPage from "./pages/CatalogPage";
+import ProductPage from "./pages/ProductPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import { useEffect, useState } from "react";
 import CartModal from "./components/CartModal";
 
 function App() {
-  const [products, setProducts] = useState([]);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [sort, setSort] = useState("default");
-  const [modalOpen, setModalOpen] = useState(false);
   const [cart, setCart] = useState(getCart());
-
-  useEffect(() => {
-    getProducts();
-  }, []);
+  const location = useLocation();
+  const backgroundLocation = location.state?.backgroundLocation;
 
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
@@ -29,6 +27,10 @@ function App() {
     } else {
       return [];
     }
+  }
+
+  function clearCart() {
+    setCart([])
   }
 
   function addToCart(product) {
@@ -57,80 +59,32 @@ function App() {
     }
   }
 
-  async function getProducts() {
-    try {
-      setLoading(true);
-      setErrorMessage("");
-      // const response = await fetch(`https://dummyjson.com/products`);
-      // if (!response.ok) {
-      //   throw new Error("Продукты не найдены");
-      // }
-      // const data = await response.json();
-      setProducts(data.products);
-    } catch (error) {
-      setErrorMessage("Продукты не найдены");
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const filteredProducts = products.filter((product) => {
-    const searchResult = product.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const categoryResult = category === "all" || product.category === category;
-    return searchResult && categoryResult;
-  });
-
-  const sortedProducts = [...filteredProducts];
-  if (sort === "cheap") {
-    sortedProducts.sort((a, b) => a.price - b.price);
-  }
-  if (sort === "expensive") {
-    sortedProducts.sort((a, b) => b.price - a.price);
-  }
-
   return (
     <>
-      <div className="products__top">
-        <h1>Product Catalog</h1>
-        <button className="btn btn--primary" onClick={() => setModalOpen(true)}>
-          Open Cart
-        </button>
-      </div>
-
-      <Filters
-        search={search}
-        category={category}
-        sort={sort}
-        setSearch={setSearch}
-        setCategory={setCategory}
-        setSort={setSort}
-      />
-
-      <div className="products">
-        {sortedProducts.map((product) => (
-          <ProductCard
-            addToCart={addToCart}
-            key={product.id}
-            product={product}
-          />
-        ))}
-      </div>
-
-      {sortedProducts.length === 0 && (
-        <h2 className="products__empty">Products not found</h2>
-      )}
-
-      {modalOpen && (
-        <CartModal
-          addToCart={addToCart}
-          minusCartProduct={minusCartProduct}
-          cart={cart}
-          closeModal={() => setModalOpen(false)}
-          deleteCartProduct={deleteCartProduct}
+      <Routes location={backgroundLocation || location}>
+        <Route path="/" element={<CatalogPage addToCart={addToCart} />} />
+        <Route
+          path="/product/:id"
+          element={<ProductPage addToCart={addToCart} />}
         />
+        <Route path="*" element={<NotFoundPage />} />
+        {/* <Route path="*" element={<Navigate to={"/"}/>}/> */}
+      </Routes>
+      {backgroundLocation && (
+        <Routes>
+          <Route
+            path="/cart"
+            element={
+              <CartModal
+                addToCart={addToCart}
+                minusCartProduct={minusCartProduct}
+                deleteCartProduct={deleteCartProduct}
+                cart={cart}
+                clearCart={clearCart}
+              />
+            }
+          />
+        </Routes>
       )}
     </>
   );
