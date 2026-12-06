@@ -8,7 +8,7 @@ import {
 } from "pure-react-carousel";
 import "pure-react-carousel/dist/react-carousel.es.css";
 
-export default function Carousel({ images }) {
+export default function Carousel({ images = [] }) {
   return (
     <CarouselProvider
       naturalSlideWidth={100}

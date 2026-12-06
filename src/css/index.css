@@ -167,6 +167,13 @@ p {
   font-weight: 500;
   color: var(--text-muted);
 }
+.products__error {
+  max-width: 1200px;
+  margin: 56px auto 0;
+  text-align: center;
+  font-weight: 500;
+  color: var(--danger);
+}
 
 /* ===== Product card ===== */
 .product__card {

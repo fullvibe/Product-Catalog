@@ -25,32 +25,36 @@ export default function CatalogPage({ addToCart }) {
   // правильный вариант, при работе сервера раскомментировать
   async function getProducts() {
     try {
-      // setLoading(true);
+      setLoading(true);
       setErrorMessage("");
-      // const response = await fetch(`https://dummyjson.com/products`);
-      // if (!response.ok) {
-      //   throw new Error("Продукты не найдены");
-      // }
-      // const data = await response.json();
+      const response = await fetch(`https://dummyjson.com/products`);
+      if (!response.ok) {
+        throw new Error(
+          "Произошла ошибка на сервере, попробуйте использовать VPN"
+        );
+      }
+      const data = await response.json();
       setProducts(data.products);
     } catch (error) {
-      setErrorMessage("Продукты не найдены");
+      setErrorMessage(
+        "Произошла ошибка на сервере, попробуйте использовать VPN"
+      );
       setProducts([]);
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   }
   // тестовый вариант, искуственная задержка
-  useEffect(() => {
-    setLoading(true);
-    function clearLoading() {
-      setLoading(false);
-    }
-    setTimeout(clearLoading, 5000);
-    return () => {
-      clearTimeout(clearLoading);
-    };
-  }, []);
+  // useEffect(() => {
+  //   setLoading(true);
+  //   function clearLoading() {
+  //     setLoading(false);
+  //   }
+  //   setTimeout(clearLoading, 5000);
+  //   return () => {
+  //     clearTimeout(clearLoading);
+  //   };
+  // }, []);
 
   const filteredProducts = products.filter((product) => {
     const searchResult = product.title
@@ -96,8 +100,12 @@ export default function CatalogPage({ addToCart }) {
       />
 
       <div className="products">{renderedProducts}</div>
-      {renderedProducts.length === 0 && (
-        <h2 className="products__empty">Products not found</h2>
+      {errorMessage ? (
+        <h2 className="products__error">{errorMessage}</h2>
+      ) : (
+        renderedProducts.length === 0 && (
+          <h2 className="products__empty">Products not found</h2>
+        )
       )}
     </>
   );

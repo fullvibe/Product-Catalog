@@ -18,32 +18,37 @@ export default function ProductPage({ addToCart }) {
   // правильный вариант, при работе сервера раскомментировать
   async function getProduct() {
     try {
-      // setLoading(true);
+      setLoading(true);
       setErrorMessage("");
-      // const response = await fetch(`https://dummyjson.com/products/${id}`);
-      // if (!response.ok) {
-      //   throw new Error("Продукты не найдены");
-      // }
-      // const data = await response.json();
-      setProduct(data.products.find((el) => el.id == id));
+      const response = await fetch(`https://dummyjson.com/products/${id}`);
+      if (!response.ok) {
+        throw new Error(
+          "Произошла ошибка на сервере, попробуйте использовать VPN"
+        );
+      }
+      const data = await response.json();
+      setProduct(data);
+      // setProduct(data.products.find((el) => el.id == id));
     } catch (error) {
-      setErrorMessage("Продукт не найден");
+      setErrorMessage(
+        "Произошла ошибка на сервере, попробуйте использовать VPN"
+      );
       setProduct(null);
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   }
   // тестовый вариант, искуственная задержка
-  useEffect(() => {
-    setLoading(true);
-    function clearLoading() {
-      setLoading(false);
-    }
-    setTimeout(clearLoading, 5000);
-    return () => {
-      clearTimeout(clearLoading);
-    };
-  }, []);
+  // useEffect(() => {
+  //   setLoading(true);
+  //   function clearLoading() {
+  //     setLoading(false);
+  //   }
+  //   setTimeout(clearLoading, 5000);
+  //   return () => {
+  //     clearTimeout(clearLoading);
+  //   };
+  // }, []);
 
   const skeletonReviews = [...new Array(3)].map((_, index) => (
     <Skeleton variant="rect" height="100px" radius="12px" key={index} />
@@ -76,20 +81,23 @@ export default function ProductPage({ addToCart }) {
           Open Cart
         </Link>
       </div>
-      {product && (
+
+      {errorMessage ? (
+        <h2 className="products__error">{errorMessage}</h2>
+      ) : (
         <div className="product-page">
           <div className="product-page__gallery">
             {loading ? (
               <Skeleton variant="rect" height="380px" radius="12px" />
             ) : (
-              <Carousel images={product.images} />
+              <Carousel images={product?.images} />
             )}
           </div>
           <div className="product-page__info">
             {loading ? (
               <Skeleton variant="text" lines={3} />
             ) : (
-              <p className="product-page__desc">{product.description}</p>
+              <p className="product-page__desc">{product?.description}</p>
             )}
             <div className="product-page__meta">
               {loading ? (
@@ -99,9 +107,9 @@ export default function ProductPage({ addToCart }) {
                 </>
               ) : (
                 <>
-                  <p className="product-page__price">$ {product.price}</p>
+                  <p className="product-page__price">$ {product?.price}</p>
                   <p className="product-page__rating">
-                    Rating: {product.rating}
+                    Rating: {product?.rating}
                   </p>
                 </>
               )}
